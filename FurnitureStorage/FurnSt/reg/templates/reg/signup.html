@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Регистрация</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; }
+        form { display: inline-block; text-align: left; }
+        input[type=text], input[type=password] { width: 200px; margin: 5px 0; padding: 5px; }
+        input[type=submit] { margin-top: 10px; padding: 5px 15px; }
+    </style>
+</head>
+<body>
+    <h2>Регистрация</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color: red;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <p><label>Ваше имя:</label><br>
+        <input type="text" name="username" required></p>
+
+        <p><label>Ваш пароль:</label><br>
+        <input type="password" name="password1" required></p>
+
+        <p><label>Подтвердите ваш пароль:</label><br>
+        <input type="password" name="password2" required></p>
+
+        <input type="submit" value="Зарегистрироваться">
+    </form>
+    <p><a href="{% url 'reg:login' %}">Видели эту страницу ранее? Может тогда вам нужно просто войти?</a></p>
+</body>
+</html>

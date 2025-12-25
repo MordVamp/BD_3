@@ -1,0 +1,85 @@
+{% block content %}
+<a href="{% url 'requsts:list' %}" style="
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 20px;
+    background-color: #3498db;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 14px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+">
+    Назад
+</a>
+<div style="
+    width: 100%;
+    background-color: #2c3e50;
+    color: white;
+    text-align: left;
+    padding: 20px 0;
+    font-size: 28px;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+">
+    Заявка от {% if req.client %}
+    {{ req.client.fname }}
+{% else %}
+    {{ req.client_name_snapshot }}
+{% endif %}
+</div>
+<div style="position: relative; background: #f9f9f9; border-radius: 12px;">
+    <div style="
+        position: absolute;
+        top: 80px;
+        right: 20px;
+        background: #e74c3c;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 18px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    ">
+        {{ req.get_status_display }}
+    </div>
+    <div style="
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #6600ff;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 18px;
+">
+    #{{ req.get_formatted_number }}
+    </div>
+    <h2>Заявка от {% if req.client %}
+    {{ req.client.fname }}
+{% else %}
+    {{ req.client_name_snapshot }}
+{% endif %}</h2>
+    <p><strong>Дата создания:</strong> {{ req.created_at }}</p>
+
+<h3><strong>Детали заказа:</strong><br>{{ req.order_details|linebreaks|default:"—" }}</h3>
+
+    <p><strong>Менеджер:</strong>
+    {% if req.manager %}
+        {{ req.manager.wfname }}
+    {% else %}
+        {{ req.manager_name_snapshot }}
+    {% endif %}
+    </p>
+
+    <h3>Комментарий</h3>
+    <form method="post" action="{% url 'requsts:edit_comment' req.pk %}">
+        {% csrf_token %}
+        {{ form.comment }}
+        <button type="submit" style="margin-top: 10px; padding: 8px 16px;">Сохранить</button>
+    </form>
+
+</div>
+{% endblock %}

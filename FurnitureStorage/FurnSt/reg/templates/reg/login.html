@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Вход</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; }
+        form { display: inline-block; text-align: left; }
+        input[type=text], input[type=password] { width: 200px; margin: 5px 0; padding: 5px; }
+        input[type=submit] { margin-top: 10px; padding: 5px 15px; }
+    </style>
+</head>
+<body>
+    <h2>Вход</h2>
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color: blue;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <input type="submit" value="Войти">
+    </form>
+    <p><a href="{% url 'reg:signup' %}">Не можете войти? Может самое время зарегистрироваться?</a></p>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Склад Управление{% endblock %}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .header {
+            width: 100%;
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Кнопка "Назад на главную" -->
+    <a href="{% url 'accounts:home' %}" style="
+        display: inline-block;
+        margin-bottom: 20px;
+        padding: 10px 20px;
+        background-color: #3498db;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 5px;
+        font-size: 14px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    ">
+        Назад на главную
+    </a>
+
+    {% block content %}{% endblock %}
+
+    <!-- debug-menu (только для God) -->
+    {% if request.user.userprofile.role == 'God' %}
+    <div id="debug-menu-container" style="position: fixed; top: 10px; left: 10px; z-index: 9999;">
+        <div id="debug-toggle" style="
+            width: 36px;
+            height: 36px;
+            background-color: #e74c3c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        " onclick="toggleDebugMenu()">
+            🤓
+        </div>
+        <div id="debug-content" style="
+            position: absolute;
+            top: 46px;
+            left: 0;
+            width: 300px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+        ">
+            <h4 style="margin-top: 0; margin-bottom: 10px; font-size: 16px;">Debug</h4>
+
+            <!-- Форма изменения роли -->
+            <form method="post" action="{% url 'workers:change_role' %}" style="margin-bottom: 15px;">
+                {% csrf_token %}
+                <p><strong>Изменить роль</strong></p>
+                <select name="user_id" required style="width: 100%; padding: 5px; margin-bottom: 5px;">
+                    <option value="">Выберите пользователя</option>
+                    {% for u in all_users %}
+                        <option value="{{ u.id }}">{{ u.username }} ({{ u.userprofile.get_role_display }})</option>
+                    {% endfor %}
+                </select>
+                <select name="new_role" required style="width: 100%; padding: 5px;">
+                    <option value="Low">Кладовщик</option>
+                    <option value="Normal">Менеджер</option>
+                    <option value="Secret">Старший менеджер</option>
+                    <option value="Top_Secret">Администратор</option>
+                    <option value="God">Суперадмин</option>
+                </select>
+                <button type="submit" style="
+                    width: 100%; margin-top: 10px; padding: 8px;
+                    background: #3498db; color: white; border: none; border-radius: 4px;
+                ">Применить</button>
+            </form>
+
+            <button onclick="alert('Тест!')" style="
+                width: 100%; padding: 8px; background: #2ecc71; color: white;
+                border: none; border-radius: 4px; margin-top: 5px;
+            ">Показать alert</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleDebugMenu() {
+            const content = document.getElementById('debug-content');
+            content.style.display = content.style.display === 'block' ? 'none' : 'block';
+        }
+
+        document.addEventListener('click', function(e) {
+            const container = document.getElementById('debug-menu-container');
+            if (!container.contains(e.target)) {
+                document.getElementById('debug-content').style.display = 'none';
+            }
+        });
+    </script>
+    {% endif %}
+    {% if messages %}
+    <ul style="display: none;">
+        {% for message in messages %}
+            <li id="msg-{{ forloop.counter }}" data-level="{{ message.level_tag }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+
+    <script>
+        const messages = document.querySelectorAll('li[id^="msg-"]');
+        messages.forEach(msg => {
+            if (msg.dataset.level === 'error') {
+                alert("Доступ запрещён: " + msg.textContent);
+            }
+        });
+    </script>
+    {% endif %}
+    {% if messages %}
+    <script>
+    {% for message in messages %}
+        {% if message.level_tag == 'error' %}
+            alert("{{ message }}");
+        {% endif %}
+    {% endfor %}
+    </script>
+    {% endif %}
+</body>
+</html>
